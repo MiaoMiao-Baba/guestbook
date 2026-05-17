@@ -75,10 +75,13 @@ document.addEventListener('DOMContentLoaded', () => {
     setInterval(pollNewMessages, 5000);
 
     document.getElementById('user-info-btn').addEventListener('click', showUserModal);
-    document.getElementById('room-btn').addEventListener('click', (e) => { e.stopPropagation(); toggleRoomPanel(); });
+    document.getElementById('room-switch-btn').addEventListener('click', (e) => { e.stopPropagation(); toggleRoomPanel(); });
+    document.getElementById('room-edit-btn').addEventListener('click', startEditRoom);
+    document.getElementById('room-edit-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') saveEditRoom(); });
+    document.getElementById('room-edit-input').addEventListener('blur', saveEditRoom);
     document.getElementById('room-enter-btn').addEventListener('click', enterRoom);
     document.getElementById('room-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') enterRoom(); });
-    document.addEventListener('click', (e) => { if (!e.target.closest('.room-panel') && !e.target.closest('.room-btn')) closeRoomPanel(); });
+    document.addEventListener('click', (e) => { if (!e.target.closest('.room-panel, .header-action-btn') && e.target.id !== 'room-switch-btn') closeRoomPanel(); });
 });
 
 async function loadMessages() {
@@ -555,10 +558,8 @@ function showUserModal() {
     const modal = document.getElementById('user-modal');
     const picker = document.getElementById('avatar-picker');
     const nameInput = document.getElementById('name-input');
-    const roomInput = document.getElementById('room-id-input');
 
     nameInput.value = user.name;
-    roomInput.value = currentRoom;
 
     picker.innerHTML = '';
     for (const av of DEFAULT_AVATARS) {
@@ -583,16 +584,9 @@ document.getElementById('save-user-btn').addEventListener('click', () => {
     if (name) user.name = name;
     if (!user.name) user.name = DEFAULT_NAMES[Math.floor(Math.random() * DEFAULT_NAMES.length)];
 
-    const roomInput = document.getElementById('room-id-input');
-    const room = roomInput.value.trim();
-    if (room) currentRoom = room;
-
     localStorage.setItem('fileshare_user', JSON.stringify(user));
-    localStorage.setItem('fileshare_room', currentRoom);
     document.getElementById('user-modal').style.display = 'none';
     updateHeaderUser();
-    updateRoomButton();
-    resetAndLoad();
 });
 
 function userColor(name) {
@@ -608,12 +602,45 @@ function userColor(name) {
 }
 
 function updateRoomButton() {
-    document.getElementById('room-btn').textContent = '#' + currentRoom + ' \u25BC';
+    document.getElementById('room-display').textContent = '#' + currentRoom;
 }
 
 function updateHeaderUser() {
     document.getElementById('header-avatar').textContent = user.avatar || '👤';
     document.getElementById('header-name').textContent = user.name || '...';
+}
+
+function startEditRoom() {
+    const display = document.getElementById('room-display');
+    const input = document.getElementById('room-edit-input');
+    input.value = currentRoom;
+    input.style.display = '';
+    display.style.display = 'none';
+    input.focus();
+}
+
+async function saveEditRoom() {
+    const input = document.getElementById('room-edit-input');
+    const display = document.getElementById('room-display');
+    if (input.style.display === 'none') return;
+    const newID = input.value.trim();
+    input.style.display = 'none';
+    display.style.display = '';
+    if (!newID || newID === currentRoom) return;
+
+    try {
+        await fetch('/api/rooms', {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ old_id: currentRoom, new_id: newID })
+        });
+        currentRoom = newID;
+        localStorage.setItem('fileshare_room', currentRoom);
+        updateRoomButton();
+        resetAndLoad();
+    } catch (err) {
+        console.error('重命名失败:', err);
+    }
 }
 
 async function toggleRoomPanel() {

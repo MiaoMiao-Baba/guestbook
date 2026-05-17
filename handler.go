@@ -155,6 +155,22 @@ func handleRooms(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+func handleRenameRoom(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		OldID string `json:"old_id"`
+		NewID string `json:"new_id"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.OldID == "" || req.NewID == "" {
+		http.Error(w, "参数错误", http.StatusBadRequest)
+		return
+	}
+	if err := RenameRoom(req.OldID, req.NewID); err != nil {
+		http.Error(w, "重命名失败", http.StatusInternalServerError)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
+
 func handleExpire(w http.ResponseWriter, r *http.Request) {
 	idStr := r.PathValue("id")
 	id, err := strconv.ParseInt(idStr, 10, 64)

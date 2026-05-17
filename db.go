@@ -286,6 +286,11 @@ func GetRooms() ([]string, error) {
 	return rooms, nil
 }
 
+func RenameRoom(oldID, newID string) error {
+	_, err := db.Exec(`UPDATE items SET room_id = ? WHERE room_id = ?`, newID, oldID)
+	return err
+}
+
 func DeleteExpired() ([]string, error) {
 	rows, err := db.Query(
 		`SELECT a.file_path FROM attachments a 
