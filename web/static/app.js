@@ -602,7 +602,7 @@ function userColor(name) {
 }
 
 function updateRoomButton() {
-    document.getElementById('room-btn').textContent = '#' + currentRoom + ' \u25BC';
+    document.getElementById('room-btn').textContent = '房间: #' + currentRoom + ' \u25BC';
 }
 
 async function toggleRoomPanel() {
@@ -631,10 +631,10 @@ async function fetchRooms() {
 function renderRoomList(rooms) {
     const list = document.getElementById('room-list');
     list.innerHTML = '';
-    if (!rooms.includes(currentRoom)) rooms.unshift(currentRoom);
     for (const r of rooms) {
+        if (r === currentRoom) continue;
         const btn = document.createElement('button');
-        btn.className = 'room-item' + (r === currentRoom ? ' active' : '');
+        btn.className = 'room-item';
         btn.textContent = '#' + r;
         btn.onclick = () => { closeRoomPanel(); switchRoom(r); };
         list.appendChild(btn);
