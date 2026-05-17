@@ -274,12 +274,12 @@ function render() {
 
         const actionBtn = document.createElement('button');
         actionBtn.className = 'copy-btn';
-        if (item.content) {
-            actionBtn.textContent = '复制';
-            actionBtn.onclick = (e) => { e.stopPropagation(); copyText(item.content, actionBtn); };
-        } else if (item.attachments && item.attachments.length > 0) {
+        if (item.attachments && item.attachments.length > 0) {
             actionBtn.textContent = '下载';
             actionBtn.onclick = (e) => { e.stopPropagation(); downloadAttachment(item.attachments[0]); };
+        } else {
+            actionBtn.textContent = '复制';
+            actionBtn.onclick = (e) => { e.stopPropagation(); copyText(item.content, actionBtn); };
         }
 
         const expireBtn = document.createElement('span');
