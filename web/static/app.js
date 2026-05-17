@@ -51,6 +51,12 @@ document.addEventListener('DOMContentLoaded', () => {
         textInput.style.height = Math.min(textInput.scrollHeight, 120) + 'px';
     });
 
+    textInput.addEventListener('focus', () => {
+        setTimeout(() => {
+            msgsContainer.scrollTop = msgsContainer.scrollHeight;
+        }, 300);
+    });
+
     document.addEventListener('paste', handlePaste);
     document.addEventListener('dragover', (e) => { e.preventDefault(); });
     document.addEventListener('drop', handleDrop);
@@ -111,7 +117,8 @@ async function loadMessages() {
             if (oldScrollHeight > 0) {
                 msgsContainer.scrollTop = msgsContainer.scrollHeight - oldScrollHeight;
             } else {
-                msgsContainer.scrollTop = msgsContainer.scrollHeight;
+                const last = messageList.lastElementChild;
+                if (last) last.scrollIntoView({ behavior: 'instant', block: 'end' });
             }
         });
 
@@ -154,7 +161,8 @@ async function sendMessage() {
 
         render();
         requestAnimationFrame(() => {
-            msgsContainer.scrollTop = msgsContainer.scrollHeight;
+            const last = messageList.lastElementChild;
+            if (last) last.scrollIntoView({ behavior: 'instant', block: 'end' });
         });
 
     } catch (err) {
