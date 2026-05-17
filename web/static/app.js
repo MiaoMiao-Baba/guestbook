@@ -105,6 +105,7 @@ async function loadMessages() {
         data.items.reverse();
 
         const oldScrollHeight = msgsContainer.scrollHeight;
+        const oldScrollTop = msgsContainer.scrollTop;
         const wasEmpty = messages.length === 0;
         messages = [...data.items, ...messages];
 
@@ -115,11 +116,10 @@ async function loadMessages() {
         render();
 
         requestAnimationFrame(() => {
-            if (wasEmpty || (msgsContainer.scrollHeight - msgsContainer.scrollTop - msgsContainer.clientHeight) < 50) {
-                const last = messageList.lastElementChild;
-                if (last) last.scrollIntoView({ behavior: 'instant', block: 'end' });
+            if (wasEmpty) {
+                msgsContainer.scrollTop = msgsContainer.scrollHeight;
             } else if (oldScrollHeight > 0) {
-                msgsContainer.scrollTop = msgsContainer.scrollHeight - oldScrollHeight;
+                msgsContainer.scrollTop = oldScrollTop + (msgsContainer.scrollHeight - oldScrollHeight);
             }
         });
 
@@ -693,6 +693,7 @@ function resetAndLoad() {
     messages = [];
     cursor = null;
     hasMore = true;
+    messageList.innerHTML = '';
     loadMessages();
 }
 
