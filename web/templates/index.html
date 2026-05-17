@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>分享板</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div id="app">
+    <header>
+        <h1>分享板 <span style="font-size:10px;color:#8080a0;font-weight:400;">v5</span></h1>
+    </header>
+    <main id="messages">
+        <div id="load-more" class="load-more">
+            <span class="spinner"></span>
+            <span>加载中...</span>
+        </div>
+        <div id="message-list"></div>
+    </main>
+    <footer>
+        <div id="preview-area" class="preview-area"></div>
+        <div class="input-row">
+            <textarea id="text-input" placeholder="输入文字 / Ctrl+V 粘贴图片 / 拖放文件..." rows="1"></textarea>
+            <button id="add-file-btn" title="添加文件">+</button>
+            <button id="send-btn" title="发送">&#10148;</button>
+        </div>
+        <input type="file" id="file-input" multiple hidden>
+    </footer>
+</div>
+
+<div id="user-modal" class="modal-overlay">
+    <div class="modal-box">
+        <h2>设置你的身份</h2>
+        <p class="modal-desc">选择一个头像和名称，方便大家识别</p>
+        <div id="avatar-picker"></div>
+        <div class="modal-field">
+            <input id="name-input" type="text" maxlength="8" placeholder="输入昵称">
+        </div>
+        <button id="save-user-btn">开始聊天</button>
+    </div>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>
