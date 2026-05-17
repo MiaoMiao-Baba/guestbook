@@ -4,6 +4,7 @@ let loading = false;
 let hasMore = true;
 let pendingFiles = [];
 let currentRoom = '1001';
+let isNewUser = false;
 
 const DEFAULT_AVATARS = ['🐱','🐶','🐰','🐼','🐨','🐯','🦊','🐸','🐵','🦁','🐮','🐷','🐭','🐹','🦄','🐙'];
 const DEFAULT_NAMES = ['苹果','香蕉','橘子','西瓜','草莓','葡萄','芒果','樱桃','桃子','柠檬','蓝天','白云','星星','月亮','太阳','闪电'];
@@ -74,7 +75,7 @@ document.addEventListener('DOMContentLoaded', () => {
     setInterval(updateCountdowns, 1000);
     setInterval(pollNewMessages, 5000);
 
-    document.getElementById('user-info-btn').addEventListener('click', showUserModal);
+    document.getElementById('user-info-btn').addEventListener('click', () => { isNewUser = false; showUserModal(); });
     document.getElementById('room-switch-btn').addEventListener('click', (e) => { e.stopPropagation(); toggleRoomPanel(); });
     document.getElementById('room-edit-btn').addEventListener('click', startEditRoom);
     document.getElementById('room-edit-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') saveEditRoom(); });
@@ -554,6 +555,7 @@ function initUser() {
     }
     user.avatar = DEFAULT_AVATARS[Math.floor(Math.random() * DEFAULT_AVATARS.length)];
     user.name = DEFAULT_NAMES[Math.floor(Math.random() * DEFAULT_NAMES.length)];
+    isNewUser = true;
     showUserModal();
 }
 
@@ -573,8 +575,10 @@ function showUserModal() {
     const modal = document.getElementById('user-modal');
     const picker = document.getElementById('avatar-picker');
     const nameInput = document.getElementById('name-input');
+    const saveBtn = document.getElementById('save-user-btn');
 
     nameInput.value = user.name;
+    saveBtn.textContent = isNewUser ? '下一步' : '保存';
 
     picker.innerHTML = '';
     for (const av of DEFAULT_AVATARS) {
@@ -602,7 +606,7 @@ document.getElementById('save-user-btn').addEventListener('click', () => {
     localStorage.setItem('fileshare_user', JSON.stringify(user));
     document.getElementById('user-modal').style.display = 'none';
     updateHeaderUser();
-    showRoomSelectModal();
+    if (isNewUser) { isNewUser = false; showRoomSelectModal(); }
 });
 
 function userColor(name) {
