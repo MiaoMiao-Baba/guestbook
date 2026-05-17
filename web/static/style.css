@@ -91,7 +91,8 @@ header {
 }
 
 .room-edit-input {
-    width: 120px;
+    width: 240px;
+    max-width: 70vw;
     background: var(--surface2);
     border: 1px solid var(--accent);
     border-radius: 4px;
