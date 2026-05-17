@@ -535,10 +535,17 @@ async function pollNewMessages() {
         const res = await fetch('/api/items?after=' + newestId);
         const data = await res.json();
         if (data.items.length > 0) {
+            const nearBottom = msgsContainer.scrollHeight - msgsContainer.scrollTop - msgsContainer.clientHeight < 150;
             for (const item of data.items) {
                 messages.push(item);
             }
             render();
+            if (nearBottom) {
+                requestAnimationFrame(() => {
+                    const last = messageList.lastElementChild;
+                    if (last) last.scrollIntoView({ behavior: 'instant', block: 'end' });
+                });
+            }
         }
     } catch (err) {
         // ignore polling errors
