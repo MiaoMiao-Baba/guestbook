@@ -1,0 +1,76 @@
+package main
+
+import (
+	"log"
+	"net/http"
+	"os"
+	"path/filepath"
+	"time"
+)
+
+var WebDir = "web"
+
+func main() {
+	dataDir := os.Getenv("DATA_DIR")
+	if dataDir == "" {
+		dataDir = "data"
+	}
+	FilesDir = filepath.Join(dataDir, "files")
+	dbPath := filepath.Join(dataDir, "share.db")
+
+	if err := InitDB(dbPath); err != nil {
+		log.Fatalf("数据库初始化失败: %v", err)
+	}
+	defer db.Close()
+
+	go func() {
+		cleanupExpired()
+		ticker := time.NewTicker(5 * time.Minute)
+		defer ticker.Stop()
+		for range ticker.C {
+			cleanupExpired()
+		}
+	}()
+
+	mux := http.NewServeMux()
+
+	mux.Handle("GET /static/", http.StripPrefix("/static/", http.FileServer(http.Dir(filepath.Join(WebDir, "static")))))
+
+	mux.HandleFunc("POST /api/items", handleUpload)
+	mux.HandleFunc("GET /api/items", handleItems)
+	mux.HandleFunc("PATCH /api/items/{id}/expire", handleExpire)
+	mux.HandleFunc("DELETE /api/items/{id}", handleDelete)
+	mux.HandleFunc("GET /file/{path...}", handleFile)
+
+	mux.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/" {
+			http.NotFound(w, r)
+			return
+		}
+		http.ServeFile(w, r, filepath.Join(WebDir, "templates", "index.html"))
+	})
+
+	addr := os.Getenv("ADDR")
+	if addr == "" {
+		addr = ":8080"
+	}
+	log.Printf("文件分享板已启动 http://localhost%s", addr)
+	if err := http.ListenAndServe(addr, mux); err != nil {
+		log.Fatalf("服务启动失败: %v", err)
+	}
+}
+
+func cleanupExpired() {
+	paths, err := DeleteExpired()
+	if err != nil {
+		log.Printf("清理错误: %v", err)
+		return
+	}
+	for _, p := range paths {
+		fullPath := filepath.Join(FilesDir, p)
+		os.Remove(fullPath)
+	}
+	if len(paths) > 0 {
+		log.Printf("已清理 %d 个过期条目", len(paths))
+	}
+}
