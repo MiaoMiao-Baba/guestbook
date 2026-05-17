@@ -35,14 +35,22 @@ body {
 
 header {
     flex-shrink: 0;
-    padding: 8px 8px;
+    padding: 6px 8px;
     background: var(--surface);
     border-bottom: 1px solid var(--border);
     display: flex;
     align-items: center;
-    position: relative;
-    min-height: 42px;
-    z-index: 1;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+    min-height: 38px;
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
 }
 
 .header-left h1 {
@@ -51,17 +59,13 @@ header {
     color: var(--accent);
     letter-spacing: 0.5px;
     white-space: nowrap;
-    flex-shrink: 0;
 }
 
-.header-center {
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
+.header-room {
     display: flex;
     align-items: center;
     gap: 4px;
-    white-space: nowrap;
+    margin-left: auto;
 }
 
 .room-badge {
@@ -72,21 +76,27 @@ header {
     display: flex;
     align-items: center;
     gap: 4px;
+    max-width: 160px;
 }
 
 .room-label {
     font-size: 10px;
     color: var(--text-dim);
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .room-display {
     font-size: 13px;
     color: var(--accent);
     font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .room-edit-input {
-    width: 80px;
+    width: 120px;
     background: var(--surface2);
     border: 1px solid var(--accent);
     border-radius: 4px;
@@ -115,14 +125,6 @@ header {
 .header-action-btn:hover {
     border-color: var(--accent);
     color: var(--accent);
-}
-
-.header-info {
-    display: flex;
-    align-items: center;
-    margin-left: auto;
-    flex-shrink: 0;
-    z-index: 2;
 }
 
 .user-info-btn {
