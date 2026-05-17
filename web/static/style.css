@@ -35,17 +35,39 @@ body {
 
 header {
     flex-shrink: 0;
-    padding: 12px 16px;
+    padding: 8px 16px;
     background: var(--surface);
     border-bottom: 1px solid var(--border);
-    text-align: center;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 }
 
-header h1 {
+.header-left h1 {
     font-size: 16px;
     font-weight: 600;
     color: var(--accent);
     letter-spacing: 1px;
+}
+
+.header-right {
+    flex-shrink: 0;
+}
+
+.room-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-size: 13px;
+    padding: 5px 10px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: border-color 0.15s;
+}
+
+.room-btn:hover {
+    border-color: var(--accent);
 }
 
 #messages {
@@ -576,5 +598,94 @@ footer {
 }
 
 #save-user-btn:hover {
+    background: var(--accent-hover);
+}
+
+.room-panel {
+    position: fixed;
+    top: 44px;
+    right: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px;
+    z-index: 1000;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    min-width: 200px;
+    max-width: 280px;
+}
+
+.room-panel-title {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-bottom: 8px;
+}
+
+.room-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-bottom: 8px;
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.room-item {
+    background: none;
+    border: none;
+    color: var(--text);
+    font-size: 13px;
+    padding: 6px 8px;
+    cursor: pointer;
+    text-align: left;
+    border-radius: 4px;
+    font-family: inherit;
+    transition: background 0.1s;
+}
+
+.room-item:hover {
+    background: var(--surface2);
+}
+
+.room-item.active {
+    color: var(--accent);
+    font-weight: 500;
+}
+
+.room-input-row {
+    display: flex;
+    gap: 6px;
+}
+
+.room-input-row input {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-size: 13px;
+    padding: 6px 8px;
+    outline: none;
+    font-family: inherit;
+    min-width: 0;
+}
+
+.room-input-row input:focus {
+    border-color: var(--accent);
+}
+
+.room-input-row button {
+    flex-shrink: 0;
+    background: var(--accent);
+    border: none;
+    border-radius: 6px;
+    color: #fff;
+    font-size: 12px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.room-input-row button:hover {
     background: var(--accent-hover);
 }

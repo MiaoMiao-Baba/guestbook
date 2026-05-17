@@ -9,7 +9,12 @@
 <body>
 <div id="app">
     <header>
-        <h1>分享板 <span style="font-size:10px;color:#8080a0;font-weight:400;">v1.0.9</span></h1>
+        <div class="header-left">
+            <h1>分享板 <span style="font-size:10px;color:#8080a0;font-weight:400;">v1.1.0</span></h1>
+        </div>
+        <div class="header-right">
+            <button id="room-btn" class="room-btn">#1001 &#9660;</button>
+        </div>
     </header>
     <main id="messages">
         <div id="load-more" class="load-more">
@@ -29,6 +34,15 @@
     </footer>
 </div>
 
+<div id="room-panel" class="room-panel" style="display:none;">
+    <div class="room-panel-title">切换聊天室</div>
+    <div id="room-list" class="room-list"></div>
+    <div class="room-input-row">
+        <input id="room-input" type="text" maxlength="7" placeholder="房间ID">
+        <button id="room-enter-btn">进入</button>
+    </div>
+</div>
+
 <div id="user-modal" class="modal-overlay">
     <div class="modal-box">
         <h2>设置你的身份</h2>
@@ -36,6 +50,9 @@
         <div id="avatar-picker"></div>
         <div class="modal-field">
             <input id="name-input" type="text" maxlength="8" placeholder="输入昵称">
+        </div>
+        <div class="modal-field">
+            <input id="room-id-input" type="text" maxlength="7" placeholder="聊天室ID（默认1001）" value="1001">
         </div>
         <button id="save-user-btn">开始聊天</button>
     </div>

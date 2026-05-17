@@ -5,6 +5,7 @@ import "time"
 type Item struct {
 	ID          int64        `json:"id"`
 	Content     string       `json:"content"`
+	RoomID      string       `json:"room_id"`
 	UserName    string       `json:"user_name"`
 	UserAvatar  string       `json:"user_avatar"`
 	ExpiresAt   *time.Time   `json:"expires_at"`
@@ -24,6 +25,7 @@ type Attachment struct {
 type ItemResponse struct {
 	ID          int64              `json:"id"`
 	Content     string             `json:"content"`
+	RoomID      string             `json:"room_id"`
 	UserName    string             `json:"user_name"`
 	UserAvatar  string             `json:"user_avatar"`
 	CreatedAt   time.Time          `json:"created_at"`
