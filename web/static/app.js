@@ -74,6 +74,7 @@ document.addEventListener('DOMContentLoaded', () => {
     setInterval(updateCountdowns, 1000);
     setInterval(pollNewMessages, 5000);
 
+    document.getElementById('user-info-btn').addEventListener('click', showUserModal);
     document.getElementById('room-btn').addEventListener('click', (e) => { e.stopPropagation(); toggleRoomPanel(); });
     document.getElementById('room-enter-btn').addEventListener('click', enterRoom);
     document.getElementById('room-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') enterRoom(); });
@@ -539,7 +540,11 @@ function initUser() {
     const saved = localStorage.getItem('fileshare_user');
     if (saved) {
         try { user = JSON.parse(saved); } catch(e) {}
-        if (user.name && user.avatar) return;
+        if (user.name && user.avatar) {
+            updateHeaderUser();
+            updateRoomButton();
+            return;
+        }
     }
     user.avatar = DEFAULT_AVATARS[Math.floor(Math.random() * DEFAULT_AVATARS.length)];
     user.name = DEFAULT_NAMES[Math.floor(Math.random() * DEFAULT_NAMES.length)];
@@ -585,6 +590,7 @@ document.getElementById('save-user-btn').addEventListener('click', () => {
     localStorage.setItem('fileshare_user', JSON.stringify(user));
     localStorage.setItem('fileshare_room', currentRoom);
     document.getElementById('user-modal').style.display = 'none';
+    updateHeaderUser();
     updateRoomButton();
     resetAndLoad();
 });
@@ -602,7 +608,12 @@ function userColor(name) {
 }
 
 function updateRoomButton() {
-    document.getElementById('room-btn').textContent = '房间: #' + currentRoom + ' \u25BC';
+    document.getElementById('room-btn').textContent = '#' + currentRoom + ' \u25BC';
+}
+
+function updateHeaderUser() {
+    document.getElementById('header-avatar').textContent = user.avatar || '👤';
+    document.getElementById('header-name').textContent = user.name || '...';
 }
 
 async function toggleRoomPanel() {
