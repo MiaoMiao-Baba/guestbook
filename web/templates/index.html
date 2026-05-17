@@ -10,9 +10,13 @@
 <div id="app">
     <header>
         <div class="header-left">
-            <h1>分享板 <span style="font-size:10px;color:#8080a0;font-weight:400;">v1.2.5</span></h1>
+            <h1>分享板 <span style="font-size:10px;color:#8080a0;font-weight:400;">v1.2.6</span></h1>
+            <button id="user-info-btn" class="user-info-btn">
+                <span id="header-avatar"></span>
+                <span id="header-name"></span>
+            </button>
         </div>
-        <div class="header-center">
+        <div class="header-room">
             <div class="room-badge">
                 <span class="room-label">房间ID：</span>
                 <span id="room-display" class="room-display"></span>
@@ -20,12 +24,6 @@
             <input id="room-edit-input" class="room-edit-input" maxlength="15" style="display:none">
             <button id="room-edit-btn" class="header-action-btn">修改</button>
             <button id="room-switch-btn" class="header-action-btn">切换</button>
-        </div>
-        <div class="header-info">
-            <button id="user-info-btn" class="user-info-btn">
-                <span id="header-avatar"></span>
-                <span id="header-name"></span>
-            </button>
         </div>
     </header>
     <main id="messages">
@@ -38,7 +36,7 @@
     <footer>
         <div id="preview-area" class="preview-area"></div>
         <div class="input-row">
-            <textarea id="text-input" placeholder="输入文字 / Ctrl+V 粘贴图片 / 拖放文件..." rows="1"></textarea>
+            <textarea id="text-input" placeholder="输入文字、粘贴图片、拖放文件..." rows="1"></textarea>
             <button id="add-file-btn" title="添加文件">+</button>
             <button id="send-btn" title="发送">&#10148;</button>
         </div>
