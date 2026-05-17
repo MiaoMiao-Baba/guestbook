@@ -3,6 +3,7 @@ let cursor = null;
 let loading = false;
 let hasMore = true;
 let pendingFiles = [];
+let currentRoom = '1001';
 
 const DEFAULT_AVATARS = ['🐱','🐶','🐰','🐼','🐨','🐯','🦊','🐸','🐵','🦁','🐮','🐷','🐭','🐹','🦄','🐙'];
 const DEFAULT_NAMES = ['苹果','香蕉','橘子','西瓜','草莓','葡萄','芒果','樱桃','桃子','柠檬','蓝天','白云','星星','月亮','太阳','闪电'];
@@ -71,6 +72,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     setInterval(updateCountdowns, 1000);
     setInterval(pollNewMessages, 5000);
+
+    document.getElementById('room-btn').addEventListener('click', (e) => { e.stopPropagation(); toggleRoomPanel(); });
+    document.getElementById('room-enter-btn').addEventListener('click', enterRoom);
+    document.getElementById('room-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') enterRoom(); });
+    document.addEventListener('click', (e) => { if (!e.target.closest('.room-panel') && !e.target.closest('.room-btn')) closeRoomPanel(); });
 });
 
 async function loadMessages() {
@@ -78,7 +84,7 @@ async function loadMessages() {
     loading = true;
     loadMoreEl.style.display = 'block';
 
-    let url = '/api/items?limit=20';
+    let url = '/api/items?room=' + encodeURIComponent(currentRoom) + '&limit=20';
     if (cursor !== null) url += '&before=' + cursor;
 
     try {
@@ -131,6 +137,7 @@ async function sendMessage() {
 
     const formData = new FormData();
     if (text) formData.append('content', text);
+    formData.append('room_id', currentRoom);
     formData.append('user_name', user.name);
     formData.append('user_avatar', user.avatar);
     for (const file of pendingFiles) {
@@ -527,7 +534,7 @@ async function pollNewMessages() {
     if (messages.length === 0) return;
     const newestId = messages[messages.length - 1].id;
     try {
-        const res = await fetch('/api/items?after=' + newestId);
+        const res = await fetch('/api/items?room=' + encodeURIComponent(currentRoom) + '&after=' + newestId);
         const data = await res.json();
         if (data.items.length > 0) {
             const nearBottom = msgsContainer.scrollHeight - msgsContainer.scrollTop - msgsContainer.clientHeight < 150;
@@ -559,6 +566,9 @@ async function deleteItem(itemId) {
 }
 
 function initUser() {
+    const savedRoom = localStorage.getItem('fileshare_room');
+    if (savedRoom) currentRoom = savedRoom;
+
     const saved = localStorage.getItem('fileshare_user');
     if (saved) {
         try { user = JSON.parse(saved); } catch(e) {}
@@ -573,8 +583,10 @@ function showUserModal() {
     const modal = document.getElementById('user-modal');
     const picker = document.getElementById('avatar-picker');
     const nameInput = document.getElementById('name-input');
+    const roomInput = document.getElementById('room-id-input');
 
     nameInput.value = user.name;
+    roomInput.value = currentRoom;
 
     picker.innerHTML = '';
     for (const av of DEFAULT_AVATARS) {
@@ -598,8 +610,16 @@ document.getElementById('save-user-btn').addEventListener('click', () => {
     const name = nameInput.value.trim();
     if (name) user.name = name;
     if (!user.name) user.name = DEFAULT_NAMES[Math.floor(Math.random() * DEFAULT_NAMES.length)];
+
+    const roomInput = document.getElementById('room-id-input');
+    const room = roomInput.value.trim();
+    if (room) currentRoom = room;
+
     localStorage.setItem('fileshare_user', JSON.stringify(user));
+    localStorage.setItem('fileshare_room', currentRoom);
     document.getElementById('user-modal').style.display = 'none';
+    updateRoomButton();
+    resetAndLoad();
 });
 
 function userColor(name) {
@@ -612,6 +632,68 @@ function userColor(name) {
         bg: `hsla(${hue}, 35%, 14%, 0.9)`,
         border: `hsl(${hue}, 55%, 40%)`
     };
+}
+
+function updateRoomButton() {
+    document.getElementById('room-btn').textContent = '#' + currentRoom + ' \u25BC';
+}
+
+async function toggleRoomPanel() {
+    const panel = document.getElementById('room-panel');
+    if (panel.style.display === 'none') {
+        const rooms = await fetchRooms();
+        renderRoomList(rooms);
+        panel.style.display = 'block';
+    } else {
+        panel.style.display = 'none';
+    }
+}
+
+function closeRoomPanel() {
+    document.getElementById('room-panel').style.display = 'none';
+}
+
+async function fetchRooms() {
+    try {
+        const res = await fetch('/api/rooms');
+        const data = await res.json();
+        return data.rooms || [];
+    } catch (e) { return []; }
+}
+
+function renderRoomList(rooms) {
+    const list = document.getElementById('room-list');
+    list.innerHTML = '';
+    if (!rooms.includes(currentRoom)) rooms.unshift(currentRoom);
+    for (const r of rooms) {
+        const btn = document.createElement('button');
+        btn.className = 'room-item' + (r === currentRoom ? ' active' : '');
+        btn.textContent = '#' + r;
+        btn.onclick = () => { closeRoomPanel(); switchRoom(r); };
+        list.appendChild(btn);
+    }
+}
+
+function enterRoom() {
+    const input = document.getElementById('room-input');
+    const room = input.value.trim();
+    if (room) { closeRoomPanel(); switchRoom(room); }
+    input.value = '';
+}
+
+function switchRoom(room) {
+    if (room === currentRoom) return;
+    currentRoom = room;
+    localStorage.setItem('fileshare_room', currentRoom);
+    updateRoomButton();
+    resetAndLoad();
+}
+
+function resetAndLoad() {
+    messages = [];
+    cursor = null;
+    hasMore = true;
+    loadMessages();
 }
 
 function formatSize(bytes) {

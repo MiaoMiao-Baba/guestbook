@@ -29,6 +29,7 @@ func handleUpload(w http.ResponseWriter, r *http.Request) {
 	}
 
 	content := strings.TrimSpace(r.FormValue("content"))
+	roomID := strings.TrimSpace(r.FormValue("room_id"))
 	userName := strings.TrimSpace(r.FormValue("user_name"))
 	userAvatar := strings.TrimSpace(r.FormValue("user_avatar"))
 	files := r.MultipartForm.File["files"]
@@ -41,6 +42,7 @@ func handleUpload(w http.ResponseWriter, r *http.Request) {
 	expiresAt := time.Now().Add(24 * time.Hour)
 	item := &Item{
 		Content:    content,
+		RoomID:     roomID,
 		UserName:   userName,
 		UserAvatar: userAvatar,
 		ExpiresAt:  &expiresAt,
@@ -97,10 +99,11 @@ func handleUpload(w http.ResponseWriter, r *http.Request) {
 }
 
 func handleItems(w http.ResponseWriter, r *http.Request) {
+	room := r.URL.Query().Get("room")
 	afterStr := r.URL.Query().Get("after")
 	if afterStr != "" {
 		afterID, _ := strconv.ParseInt(afterStr, 10, 64)
-		items, err := GetNewItems(afterID)
+		items, err := GetNewItems(room, afterID)
 		if err != nil {
 			http.Error(w, "查询失败", http.StatusInternalServerError)
 			return
@@ -121,7 +124,7 @@ func handleItems(w http.ResponseWriter, r *http.Request) {
 		beforeID, _ = strconv.ParseInt(beforeStr, 10, 64)
 	}
 
-	items, err := GetItems(beforeID, ItemsPerPage)
+	items, err := GetItems(room, beforeID, ItemsPerPage)
 	if err != nil {
 		log.Printf("查询列表失败: %v", err)
 		http.Error(w, "查询失败", http.StatusInternalServerError)
@@ -135,6 +138,20 @@ func handleItems(w http.ResponseWriter, r *http.Request) {
 
 	writeJSON(w, http.StatusOK, map[string]interface{}{
 		"items": responses,
+	})
+}
+
+func handleRooms(w http.ResponseWriter, r *http.Request) {
+	rooms, err := GetRooms()
+	if err != nil {
+		http.Error(w, "查询失败", http.StatusInternalServerError)
+		return
+	}
+	if rooms == nil {
+		rooms = []string{}
+	}
+	writeJSON(w, http.StatusOK, map[string]interface{}{
+		"rooms": rooms,
 	})
 }
 
@@ -315,6 +332,7 @@ func toItemResponse(item *Item) ItemResponse {
 	resp := ItemResponse{
 		ID:          item.ID,
 		Content:     item.Content,
+		RoomID:      item.RoomID,
 		UserName:    item.UserName,
 		UserAvatar:  item.UserAvatar,
 		CreatedAt:   item.CreatedAt,

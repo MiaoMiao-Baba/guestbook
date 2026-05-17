@@ -35,6 +35,7 @@ func InitDB(path string) error {
 		CREATE TABLE IF NOT EXISTS items (
 			id         INTEGER PRIMARY KEY AUTOINCREMENT,
 			content    TEXT DEFAULT '',
+			room_id    TEXT DEFAULT '',
 			expires_at TEXT,
 			created_at TEXT DEFAULT (datetime('now','localtime'))
 		);
@@ -48,16 +49,16 @@ func InitDB(path string) error {
 			FOREIGN KEY (item_id) REFERENCES items(id) ON DELETE CASCADE
 		);
 		CREATE INDEX IF NOT EXISTS idx_attachments_item ON attachments(item_id);
-		CREATE INDEX IF NOT EXISTS idx_items_created ON items(id DESC);
+		CREATE INDEX IF NOT EXISTS idx_items_created ON items(room_id, id DESC);
 		CREATE INDEX IF NOT EXISTS idx_items_expires ON items(expires_at);
 	`)
 	if err != nil {
 		return fmt.Errorf("create tables: %w", err)
 	}
 
-	// Migration: add user columns if missing
 	db.Exec(`ALTER TABLE items ADD COLUMN user_name TEXT DEFAULT ''`)
 	db.Exec(`ALTER TABLE items ADD COLUMN user_avatar TEXT DEFAULT ''`)
+	db.Exec(`ALTER TABLE items ADD COLUMN room_id TEXT DEFAULT ''`)
 
 	return nil
 }
@@ -75,8 +76,8 @@ func CreateItem(item *Item) error {
 	}
 
 	result, err := tx.Exec(
-		"INSERT INTO items (content, user_name, user_avatar, expires_at) VALUES (?, ?, ?, ?)",
-		item.Content, item.UserName, item.UserAvatar, expiresVal,
+		"INSERT INTO items (content, room_id, user_name, user_avatar, expires_at) VALUES (?, ?, ?, ?, ?)",
+		item.Content, item.RoomID, item.UserName, item.UserAvatar, expiresVal,
 	)
 	if err != nil {
 		return err
@@ -102,23 +103,23 @@ func CreateItem(item *Item) error {
 	return tx.Commit()
 }
 
-func GetItems(beforeID int64, limit int) ([]Item, error) {
+func GetItems(roomID string, beforeID int64, limit int) ([]Item, error) {
 	var rows *sql.Rows
 	var err error
 
 	if beforeID > 0 {
 		rows, err = db.Query(
-			`SELECT id, content, user_name, user_avatar, expires_at, created_at FROM items 
+			`SELECT id, content, room_id, user_name, user_avatar, expires_at, created_at FROM items 
 			 WHERE (expires_at IS NULL OR expires_at > datetime('now','localtime'))
-			 AND id < ? ORDER BY id DESC LIMIT ?`,
-			beforeID, limit,
+			 AND room_id = ? AND id < ? ORDER BY id DESC LIMIT ?`,
+			roomID, beforeID, limit,
 		)
 	} else {
 		rows, err = db.Query(
-			`SELECT id, content, user_name, user_avatar, expires_at, created_at FROM items 
+			`SELECT id, content, room_id, user_name, user_avatar, expires_at, created_at FROM items 
 			 WHERE (expires_at IS NULL OR expires_at > datetime('now','localtime'))
-			 ORDER BY id DESC LIMIT ?`,
-			limit,
+			 AND room_id = ? ORDER BY id DESC LIMIT ?`,
+			roomID, limit,
 		)
 	}
 	if err != nil {
@@ -126,15 +127,57 @@ func GetItems(beforeID int64, limit int) ([]Item, error) {
 	}
 	defer rows.Close()
 
-	items := make([]Item, 0)
-	ids := make([]int64, 0)
+	items, ids := scanItems(rows)
+	if len(ids) == 0 {
+		return items, nil
+	}
 
+	attMap, err := getAttachmentsMap(ids)
+	if err != nil {
+		return nil, err
+	}
+	for i := range items {
+		items[i].Attachments = attMap[items[i].ID]
+	}
+	return items, nil
+}
+
+func GetNewItems(roomID string, afterID int64) ([]Item, error) {
+	rows, err := db.Query(
+		`SELECT id, content, room_id, user_name, user_avatar, expires_at, created_at FROM items 
+		 WHERE id > ? AND room_id = ? AND (expires_at IS NULL OR expires_at > datetime('now','localtime'))
+		 ORDER BY id ASC`,
+		afterID, roomID,
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	items, ids := scanItems(rows)
+	if len(ids) == 0 {
+		return items, nil
+	}
+
+	attMap, err := getAttachmentsMap(ids)
+	if err != nil {
+		return nil, err
+	}
+	for i := range items {
+		items[i].Attachments = attMap[items[i].ID]
+	}
+	return items, nil
+}
+
+func scanItems(rows *sql.Rows) ([]Item, []int64) {
+	var items []Item
+	var ids []int64
 	for rows.Next() {
 		var item Item
 		var expiresStr sql.NullString
 		var createdAtStr string
-		if err := rows.Scan(&item.ID, &item.Content, &item.UserName, &item.UserAvatar, &expiresStr, &createdAtStr); err != nil {
-			return nil, err
+		if err := rows.Scan(&item.ID, &item.Content, &item.RoomID, &item.UserName, &item.UserAvatar, &expiresStr, &createdAtStr); err != nil {
+			break
 		}
 		item.CreatedAt, _ = time.ParseInLocation("2006-01-02 15:04:05", createdAtStr, time.Local)
 		if expiresStr.Valid {
@@ -144,21 +187,7 @@ func GetItems(beforeID int64, limit int) ([]Item, error) {
 		items = append(items, item)
 		ids = append(ids, item.ID)
 	}
-
-	if len(ids) == 0 {
-		return items, nil
-	}
-
-	attMap, err := getAttachmentsMap(ids)
-	if err != nil {
-		return nil, err
-	}
-
-	for i := range items {
-		items[i].Attachments = attMap[items[i].ID]
-	}
-
-	return items, nil
+	return items, ids
 }
 
 func getAttachmentsMap(itemIDs []int64) (map[int64][]Attachment, error) {
@@ -196,8 +225,8 @@ func GetItem(id int64) (*Item, error) {
 	var expiresStr sql.NullString
 	var createdAtStr string
 	err := db.QueryRow(
-		"SELECT id, content, user_name, user_avatar, expires_at, created_at FROM items WHERE id = ?", id,
-	).Scan(&item.ID, &item.Content, &item.UserName, &item.UserAvatar, &expiresStr, &createdAtStr)
+		"SELECT id, content, room_id, user_name, user_avatar, expires_at, created_at FROM items WHERE id = ?", id,
+	).Scan(&item.ID, &item.Content, &item.RoomID, &item.UserName, &item.UserAvatar, &expiresStr, &createdAtStr)
 	if err != nil {
 		return nil, err
 	}
@@ -238,49 +267,22 @@ func DeleteItem(id int64) error {
 	return err
 }
 
-func GetNewItems(afterID int64) ([]Item, error) {
+func GetRooms() ([]string, error) {
 	rows, err := db.Query(
-		`SELECT id, content, user_name, user_avatar, expires_at, created_at FROM items 
-		 WHERE id > ? AND (expires_at IS NULL OR expires_at > datetime('now','localtime'))
-		 ORDER BY id ASC`,
-		afterID,
+		`SELECT DISTINCT room_id FROM items WHERE (expires_at IS NULL OR expires_at > datetime('now','localtime')) AND room_id != ''`,
 	)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
 
-	var items []Item
-	var ids []int64
+	var rooms []string
 	for rows.Next() {
-		var item Item
-		var expiresStr sql.NullString
-		var createdAtStr string
-		if err := rows.Scan(&item.ID, &item.Content, &item.UserName, &item.UserAvatar, &expiresStr, &createdAtStr); err != nil {
-			return nil, err
-		}
-		item.CreatedAt, _ = time.ParseInLocation("2006-01-02 15:04:05", createdAtStr, time.Local)
-		if expiresStr.Valid {
-			t, _ := time.ParseInLocation("2006-01-02 15:04:05", expiresStr.String, time.Local)
-			item.ExpiresAt = &t
-		}
-		items = append(items, item)
-		ids = append(ids, item.ID)
+		var r string
+		rows.Scan(&r)
+		rooms = append(rooms, r)
 	}
-
-	if len(ids) == 0 {
-		return items, nil
-	}
-
-	attMap, err := getAttachmentsMap(ids)
-	if err != nil {
-		return nil, err
-	}
-	for i := range items {
-		items[i].Attachments = attMap[items[i].ID]
-	}
-
-	return items, nil
+	return rooms, nil
 }
 
 func DeleteExpired() ([]string, error) {
