@@ -522,17 +522,33 @@ async function copyText(text, btn) {
 
 async function copyImage(url, btn) {
     try {
-        const res = await fetch(url);
-        const blob = await res.blob();
-        await navigator.clipboard.write([new ClipboardItem({ [blob.type]: blob })]);
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        await new Promise((resolve, reject) => {
+            img.onload = resolve;
+            img.onerror = reject;
+            img.src = url;
+        });
+        const canvas = document.createElement('canvas');
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+        const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
         btn.textContent = '已复制';
         btn.classList.add('copied');
-        setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
     } catch (err) {
         console.error('复制图片失败:', err);
-        btn.textContent = '失败';
-        setTimeout(() => { btn.textContent = '复制'; }, 1500);
+        try {
+            await navigator.clipboard.writeText(url);
+            btn.textContent = '已复制链接';
+            btn.classList.add('copied');
+        } catch {
+            btn.textContent = '失败';
+        }
     }
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
 }
 
 async function pollNewMessages() {
