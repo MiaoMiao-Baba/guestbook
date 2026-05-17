@@ -117,7 +117,7 @@ async function loadMessages() {
 
         requestAnimationFrame(() => {
             if (wasEmpty) {
-                msgsContainer.scrollTop = msgsContainer.scrollHeight;
+                scrollToBottomAfterImages();
             } else if (oldScrollHeight > 0) {
                 msgsContainer.scrollTop = oldScrollTop + (msgsContainer.scrollHeight - oldScrollHeight);
             }
@@ -162,22 +162,7 @@ async function sendMessage() {
         previewArea.innerHTML = '';
 
         render();
-        requestAnimationFrame(() => {
-            const last = messageList.lastElementChild;
-            if (!last) return;
-            last.scrollIntoView({ behavior: 'instant', block: 'end' });
-            // 图片可能尚未加载完成，延迟再滚一次
-            const imgs = last.querySelectorAll('img');
-            if (imgs.length > 0) {
-                let loaded = 0;
-                const reScroll = () => { last.scrollIntoView({ behavior: 'instant', block: 'end' }); };
-                imgs.forEach(img => {
-                    if (img.complete) { loaded++; }
-                    else { img.addEventListener('load', () => { loaded++; if (loaded === imgs.length) reScroll(); }, { once: true }); }
-                });
-                if (loaded < imgs.length) setTimeout(reScroll, 500);
-            }
-        });
+        scrollToBottomAfterImages();
 
     } catch (err) {
         console.error('发送失败:', err);
@@ -519,6 +504,22 @@ function downloadAttachment(att) {
     document.body.removeChild(a);
 }
 
+function scrollToBottomAfterImages() {
+    requestAnimationFrame(() => {
+        const doScroll = () => { msgsContainer.scrollTop = msgsContainer.scrollHeight; };
+        doScroll();
+        const imgs = messageList.querySelectorAll('img');
+        if (imgs.length > 0) {
+            let loaded = 0;
+            imgs.forEach(img => {
+                if (img.complete) { loaded++; }
+                else { img.addEventListener('load', () => { loaded++; if (loaded === imgs.length) doScroll(); }, { once: true }); }
+            });
+            if (loaded < imgs.length) setTimeout(doScroll, 500);
+        }
+    });
+}
+
 async function copyText(text, btn) {
     try {
         await navigator.clipboard.writeText(text);
@@ -543,10 +544,7 @@ async function pollNewMessages() {
             }
             render();
             if (nearBottom) {
-                requestAnimationFrame(() => {
-                    const last = messageList.lastElementChild;
-                    if (last) last.scrollIntoView({ behavior: 'instant', block: 'end' });
-                });
+                scrollToBottomAfterImages();
             }
         }
     } catch (err) {
