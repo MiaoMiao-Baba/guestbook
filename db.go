@@ -59,6 +59,7 @@ func InitDB(path string) error {
 	db.Exec(`ALTER TABLE items ADD COLUMN user_name TEXT DEFAULT ''`)
 	db.Exec(`ALTER TABLE items ADD COLUMN user_avatar TEXT DEFAULT ''`)
 	db.Exec(`ALTER TABLE items ADD COLUMN room_id TEXT DEFAULT ''`)
+	db.Exec(`UPDATE items SET room_id = '1001' WHERE room_id = ''`)
 
 	return nil
 }
