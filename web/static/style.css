@@ -42,15 +42,14 @@ header {
     align-items: center;
     justify-content: space-between;
     gap: 6px;
-    flex-wrap: wrap;
     min-height: 38px;
 }
 
 .header-left {
     display: flex;
     align-items: center;
-    gap: 8px;
-    flex-shrink: 0;
+    gap: 6px;
+    min-width: 0;
 }
 
 .header-left h1 {
@@ -65,7 +64,7 @@ header {
     display: flex;
     align-items: center;
     gap: 4px;
-    margin-left: auto;
+    flex-shrink: 0;
 }
 
 .room-badge {
@@ -76,7 +75,8 @@ header {
     display: flex;
     align-items: center;
     gap: 4px;
-    max-width: 160px;
+    max-width: 140px;
+    min-width: 0;
 }
 
 .room-label {
@@ -158,6 +158,19 @@ header {
     text-overflow: ellipsis;
     white-space: nowrap;
     max-width: 56px;
+}
+
+@media (max-width: 400px) {
+    header {
+        flex-wrap: wrap;
+    }
+    .header-room {
+        width: 100%;
+        justify-content: flex-end;
+    }
+    .header-left h1 {
+        font-size: 12px;
+    }
 }
 
 #messages {
