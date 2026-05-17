@@ -25,7 +25,8 @@ document.addEventListener('DOMContentLoaded', () => {
     loadMessages();
 
     msgsContainer.addEventListener('scroll', () => {
-        if (msgsContainer.scrollTop < 80 && !loading && hasMore) {
+        const dist = msgsContainer.scrollHeight - msgsContainer.scrollTop - msgsContainer.clientHeight;
+        if (dist < 80 && !loading && hasMore) {
             loadMessages();
         }
     });
@@ -102,26 +103,14 @@ async function loadMessages() {
             hasMore = false;
         }
 
-        data.items.reverse();
-
-        const oldScrollHeight = msgsContainer.scrollHeight;
-        const oldScrollTop = msgsContainer.scrollTop;
-        const wasEmpty = messages.length === 0;
-        messages = [...data.items, ...messages];
-
-        if (data.items.length > 0) {
-            cursor = data.items[0].id;
+        if (messages.length === 0) {
+            messages = data.items;
+        } else {
+            messages = [...messages, ...data.items];
         }
+        cursor = data.items[data.items.length - 1].id;
 
         render();
-
-        requestAnimationFrame(() => {
-            if (wasEmpty) {
-                scrollToBottomAfterImages();
-            } else if (oldScrollHeight > 0) {
-                msgsContainer.scrollTop = oldScrollTop + (msgsContainer.scrollHeight - oldScrollHeight);
-            }
-        });
 
     } catch (err) {
         console.error('加载失败:', err);
@@ -154,7 +143,7 @@ async function sendMessage() {
         }
         const data = await res.json();
 
-        messages.push(data.item);
+        messages.unshift(data.item);
 
         textInput.value = '';
         textInput.style.height = 'auto';
@@ -162,7 +151,6 @@ async function sendMessage() {
         previewArea.innerHTML = '';
 
         render();
-        scrollToBottomAfterImages();
 
     } catch (err) {
         console.error('发送失败:', err);
@@ -504,22 +492,6 @@ function downloadAttachment(att) {
     document.body.removeChild(a);
 }
 
-function scrollToBottomAfterImages() {
-    requestAnimationFrame(() => {
-        const doScroll = () => { msgsContainer.scrollTop = msgsContainer.scrollHeight; };
-        doScroll();
-        const imgs = messageList.querySelectorAll('img');
-        if (imgs.length > 0) {
-            let loaded = 0;
-            imgs.forEach(img => {
-                if (img.complete) { loaded++; }
-                else { img.addEventListener('load', () => { loaded++; if (loaded === imgs.length) doScroll(); }, { once: true }); }
-            });
-            if (loaded < imgs.length) setTimeout(doScroll, 500);
-        }
-    });
-}
-
 async function copyText(text, btn) {
     try {
         await navigator.clipboard.writeText(text);
@@ -533,19 +505,16 @@ async function copyText(text, btn) {
 
 async function pollNewMessages() {
     if (messages.length === 0) return;
-    const newestId = messages[messages.length - 1].id;
+    const newestId = messages[0].id;
     try {
         const res = await fetch('/api/items?room=' + encodeURIComponent(currentRoom) + '&after=' + newestId);
         const data = await res.json();
         if (data.items.length > 0) {
-            const nearBottom = msgsContainer.scrollHeight - msgsContainer.scrollTop - msgsContainer.clientHeight < 150;
+            data.items.reverse();
             for (const item of data.items) {
-                messages.push(item);
+                messages.unshift(item);
             }
             render();
-            if (nearBottom) {
-                scrollToBottomAfterImages();
-            }
         }
     } catch (err) {
         // ignore polling errors
