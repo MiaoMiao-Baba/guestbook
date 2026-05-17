@@ -101,17 +101,19 @@ header h1 {
 
 .message-header {
     display: flex;
+    justify-content: space-between;
     align-items: center;
-    gap: 8px;
+    gap: 4px;
     margin-bottom: 6px;
+    flex-wrap: wrap;
 }
 
 .message-user {
     display: flex;
     align-items: center;
     gap: 6px;
-    flex: 1;
     min-width: 0;
+    flex-shrink: 1;
 }
 
 .message-avatar {
@@ -132,16 +134,15 @@ header h1 {
 .message-meta {
     display: flex;
     align-items: center;
-    gap: 6px;
-    flex-shrink: 0;
-    margin-left: auto;
+    gap: 4px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
 }
 
 .message-time {
     font-size: 11px;
     color: var(--text-dim);
-}
-    color: var(--text-dim);
+    white-space: nowrap;
 }
 
 .message-expire {
