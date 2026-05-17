@@ -81,6 +81,8 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('room-edit-input').addEventListener('blur', saveEditRoom);
     document.getElementById('room-enter-btn').addEventListener('click', enterRoom);
     document.getElementById('room-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') enterRoom(); });
+    document.getElementById('room-select-enter-btn').addEventListener('click', enterRoomSelect);
+    document.getElementById('room-select-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') enterRoomSelect(); });
     document.addEventListener('click', (e) => { if (!e.target.closest('.room-panel, .header-action-btn') && e.target.id !== 'room-switch-btn') closeRoomPanel(); });
 });
 
@@ -546,12 +548,25 @@ function initUser() {
         if (user.name && user.avatar) {
             updateHeaderUser();
             updateRoomButton();
+            verifyRoom();
             return;
         }
     }
     user.avatar = DEFAULT_AVATARS[Math.floor(Math.random() * DEFAULT_AVATARS.length)];
     user.name = DEFAULT_NAMES[Math.floor(Math.random() * DEFAULT_NAMES.length)];
     showUserModal();
+}
+
+async function verifyRoom() {
+    try {
+        const res = await fetch('/api/rooms');
+        const data = await res.json();
+        if (!data.rooms || !data.rooms.includes(currentRoom)) {
+            showRoomSelectModal();
+        }
+    } catch(e) {
+        // proceed without room check
+    }
 }
 
 function showUserModal() {
@@ -587,6 +602,7 @@ document.getElementById('save-user-btn').addEventListener('click', () => {
     localStorage.setItem('fileshare_user', JSON.stringify(user));
     document.getElementById('user-modal').style.display = 'none';
     updateHeaderUser();
+    showRoomSelectModal();
 });
 
 function userColor(name) {
@@ -684,6 +700,39 @@ function enterRoom() {
     const room = input.value.trim();
     if (room) { closeRoomPanel(); switchRoom(room); }
     input.value = '';
+}
+
+async function showRoomSelectModal() {
+    const modal = document.getElementById('room-select-modal');
+    const list = document.getElementById('room-select-list');
+    const input = document.getElementById('room-select-input');
+    input.value = currentRoom || '1001';
+
+    const rooms = await fetchRooms();
+    list.innerHTML = '';
+    for (const r of rooms) {
+        const btn = document.createElement('button');
+        btn.className = 'room-item';
+        btn.textContent = '#' + r;
+        btn.onclick = () => { selectRoom(r); };
+        list.appendChild(btn);
+    }
+    modal.style.display = 'flex';
+    input.focus();
+}
+
+function enterRoomSelect() {
+    const input = document.getElementById('room-select-input');
+    const room = input.value.trim();
+    if (room) selectRoom(room);
+}
+
+function selectRoom(room) {
+    document.getElementById('room-select-modal').style.display = 'none';
+    currentRoom = room;
+    localStorage.setItem('fileshare_room', currentRoom);
+    updateRoomButton();
+    resetAndLoad();
 }
 
 function switchRoom(room) {
