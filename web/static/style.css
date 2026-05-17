@@ -479,7 +479,7 @@ footer {
     top: 0; left: 0; right: 0; bottom: 0;
     background: rgba(0,0,0,0.85);
     z-index: 3000;
-    display: flex;
+    display: none;
     align-items: center;
     justify-content: center;
     animation: fadeIn 0.2s ease;
