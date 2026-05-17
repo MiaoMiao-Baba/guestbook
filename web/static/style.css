@@ -624,33 +624,36 @@ footer {
 
 .room-list {
     display: flex;
-    flex-direction: column;
-    gap: 2px;
-    margin-bottom: 8px;
-    max-height: 200px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-bottom: 10px;
+    max-height: 180px;
     overflow-y: auto;
 }
 
 .room-item {
-    background: none;
-    border: none;
+    background: var(--surface2);
+    border: 1px solid var(--border);
     color: var(--text);
-    font-size: 13px;
-    padding: 6px 8px;
+    font-size: 12px;
+    padding: 4px 10px;
     cursor: pointer;
-    text-align: left;
     border-radius: 4px;
     font-family: inherit;
-    transition: background 0.1s;
+    transition: all 0.1s;
+    white-space: nowrap;
 }
 
 .room-item:hover {
-    background: var(--surface2);
+    border-color: var(--accent);
+    color: var(--accent);
 }
 
 .room-item.active {
-    color: var(--accent);
-    font-weight: 500;
+    border-color: var(--accent);
+    color: #fff;
+    background: var(--accent);
 }
 
 .room-input-row {
