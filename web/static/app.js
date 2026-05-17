@@ -51,12 +51,6 @@ document.addEventListener('DOMContentLoaded', () => {
         textInput.style.height = Math.min(textInput.scrollHeight, 120) + 'px';
     });
 
-    textInput.addEventListener('focus', () => {
-        setTimeout(() => {
-            msgsContainer.scrollTop = msgsContainer.scrollHeight;
-        }, 300);
-    });
-
     document.addEventListener('paste', handlePaste);
     document.addEventListener('dragover', (e) => { e.preventDefault(); });
     document.addEventListener('drop', handleDrop);
@@ -163,7 +157,19 @@ async function sendMessage() {
         render();
         requestAnimationFrame(() => {
             const last = messageList.lastElementChild;
-            if (last) last.scrollIntoView({ behavior: 'instant', block: 'end' });
+            if (!last) return;
+            last.scrollIntoView({ behavior: 'instant', block: 'end' });
+            // 图片可能尚未加载完成，延迟再滚一次
+            const imgs = last.querySelectorAll('img');
+            if (imgs.length > 0) {
+                let loaded = 0;
+                const reScroll = () => { last.scrollIntoView({ behavior: 'instant', block: 'end' }); };
+                imgs.forEach(img => {
+                    if (img.complete) { loaded++; }
+                    else { img.addEventListener('load', () => { loaded++; if (loaded === imgs.length) reScroll(); }, { once: true }); }
+                });
+                if (loaded < imgs.length) setTimeout(reScroll, 500);
+            }
         });
 
     } catch (err) {
