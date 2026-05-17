@@ -272,10 +272,15 @@ function render() {
         timeAgo.className = 'message-time';
         timeAgo.textContent = item.time_ago;
 
-        const copyBtn = document.createElement('button');
-        copyBtn.className = 'copy-btn';
-        copyBtn.textContent = '复制';
-        copyBtn.onclick = (e) => { e.stopPropagation(); copyItem(item, copyBtn); };
+        const actionBtn = document.createElement('button');
+        actionBtn.className = 'copy-btn';
+        if (item.content) {
+            actionBtn.textContent = '复制';
+            actionBtn.onclick = (e) => { e.stopPropagation(); copyText(item.content, actionBtn); };
+        } else if (item.attachments && item.attachments.length > 0) {
+            actionBtn.textContent = '下载';
+            actionBtn.onclick = (e) => { e.stopPropagation(); downloadAttachment(item.attachments[0]); };
+        }
 
         const expireBtn = document.createElement('span');
         expireBtn.className = 'message-expire';
@@ -284,7 +289,7 @@ function render() {
         expireBtn.onclick = (e) => showExpireMenu(e, item.id);
 
         metaDiv.appendChild(timeAgo);
-        metaDiv.appendChild(copyBtn);
+        metaDiv.appendChild(actionBtn);
         metaDiv.appendChild(expireBtn);
 
         header.appendChild(userDiv);
@@ -498,15 +503,13 @@ function showImageOverlay(currentPath) {
     document.body.appendChild(overlay);
 }
 
-async function copyItem(item, btn) {
-    if (item.content) {
-        await copyText(item.content, btn);
-    } else if (item.attachments && item.attachments.length > 0) {
-        const img = item.attachments.find(a => a.mime_type && a.mime_type.startsWith('image/'));
-        if (img) {
-            await copyImage('/file/' + img.file_path, btn);
-        }
-    }
+function downloadAttachment(att) {
+    const a = document.createElement('a');
+    a.href = '/file/' + att.file_path;
+    a.download = att.file_name;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
 }
 
 async function copyText(text, btn) {
@@ -518,37 +521,6 @@ async function copyText(text, btn) {
     } catch (err) {
         console.error('复制失败:', err);
     }
-}
-
-async function copyImage(url, btn) {
-    try {
-        const img = new Image();
-        img.crossOrigin = 'anonymous';
-        await new Promise((resolve, reject) => {
-            img.onload = resolve;
-            img.onerror = reject;
-            img.src = url;
-        });
-        const canvas = document.createElement('canvas');
-        canvas.width = img.naturalWidth;
-        canvas.height = img.naturalHeight;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0);
-        const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
-        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-        btn.textContent = '已复制';
-        btn.classList.add('copied');
-    } catch (err) {
-        console.error('复制图片失败:', err);
-        try {
-            await navigator.clipboard.writeText(url);
-            btn.textContent = '已复制链接';
-            btn.classList.add('copied');
-        } catch {
-            btn.textContent = '失败';
-        }
-    }
-    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
 }
 
 async function pollNewMessages() {
