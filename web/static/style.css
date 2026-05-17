@@ -35,27 +35,76 @@ body {
 
 header {
     flex-shrink: 0;
-    padding: 8px 12px;
+    padding: 6px 8px;
     background: var(--surface);
     border-bottom: 1px solid var(--border);
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    gap: 6px;
+    gap: 4px;
+    flex-wrap: wrap;
 }
 
 .header-left h1 {
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 600;
     color: var(--accent);
-    letter-spacing: 1px;
+    letter-spacing: 0.5px;
     white-space: nowrap;
+}
+
+.header-center {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    flex-shrink: 0;
+}
+
+.room-label {
+    font-size: 11px;
+    color: var(--text-dim);
+    white-space: nowrap;
+}
+
+.room-display {
+    font-size: 12px;
+    color: var(--accent);
+    font-weight: 500;
+}
+
+.room-edit-input {
+    width: 80px;
+    background: var(--surface2);
+    border: 1px solid var(--accent);
+    border-radius: 4px;
+    color: var(--text);
+    font-size: 12px;
+    padding: 2px 6px;
+    outline: none;
+    font-family: inherit;
+}
+
+.header-action-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text-dim);
+    font-size: 10px;
+    padding: 2px 6px;
+    cursor: pointer;
+    font-family: inherit;
+    white-space: nowrap;
+    transition: all 0.15s;
+}
+
+.header-action-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
 }
 
 .header-info {
     display: flex;
     align-items: center;
-    gap: 6px;
+    margin-left: auto;
     flex-shrink: 0;
 }
 
@@ -84,32 +133,12 @@ header {
 }
 
 #header-name {
-    font-size: 12px;
+    font-size: 11px;
     color: var(--text);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    max-width: 64px;
-}
-
-.header-right {
-    flex-shrink: 0;
-}
-
-.room-btn {
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    color: var(--text);
-    font-size: 13px;
-    padding: 5px 10px;
-    cursor: pointer;
-    font-family: inherit;
-    transition: border-color 0.15s;
-}
-
-.room-btn:hover {
-    border-color: var(--accent);
+    max-width: 56px;
 }
 
 #messages {
