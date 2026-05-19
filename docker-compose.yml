@@ -10,3 +10,5 @@ services:
       - ./web:/web
     environment:
       - TZ=Asia/Shanghai
+      - MAX_ROOMS=20
+      - MAX_ITEMS_PER_ROOM=200

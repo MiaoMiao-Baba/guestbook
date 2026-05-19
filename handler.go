@@ -39,6 +39,23 @@ func handleUpload(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	count, err := CountRoomItems(roomID)
+	if err != nil {
+		http.Error(w, "查询失败", http.StatusInternalServerError)
+		return
+	}
+	if count >= MaxItemsPerRoom {
+		http.Error(w, fmt.Sprintf("房间已满，最多%d条消息", MaxItemsPerRoom), http.StatusForbidden)
+		return
+	}
+	if count == 0 {
+		rooms, _ := GetRooms()
+		if len(rooms) >= MaxRooms {
+			http.Error(w, fmt.Sprintf("房间数已达上限%d个", MaxRooms), http.StatusForbidden)
+			return
+		}
+	}
+
 	expiresAt := time.Now().Add(24 * time.Hour)
 	item := &Item{
 		Content:    content,
@@ -164,6 +181,29 @@ func handleRenameRoom(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "参数错误", http.StatusBadRequest)
 		return
 	}
+	if req.OldID == req.NewID {
+		w.WriteHeader(http.StatusNoContent)
+		return
+	}
+
+	rooms, _ := GetRooms()
+	exists := false
+	for _, r := range rooms {
+		if r == req.NewID { exists = true; break }
+	}
+	if !exists && len(rooms) >= MaxRooms {
+		http.Error(w, fmt.Sprintf("房间数已达上限%d个", MaxRooms), http.StatusForbidden)
+		return
+	}
+	if exists {
+		count, _ := CountRoomItems(req.NewID)
+		oldCount, _ := CountRoomItems(req.OldID)
+		if count+oldCount > MaxItemsPerRoom {
+			http.Error(w, fmt.Sprintf("合并后房间消息将超过%d条", MaxItemsPerRoom), http.StatusForbidden)
+			return
+		}
+	}
+
 	if err := RenameRoom(req.OldID, req.NewID); err != nil {
 		http.Error(w, "重命名失败", http.StatusInternalServerError)
 		return

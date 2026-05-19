@@ -286,6 +286,15 @@ func GetRooms() ([]string, error) {
 	return rooms, nil
 }
 
+func CountRoomItems(roomID string) (int, error) {
+	var count int
+	err := db.QueryRow(
+		`SELECT COUNT(*) FROM items WHERE room_id = ? AND (expires_at IS NULL OR expires_at > datetime('now','localtime'))`,
+		roomID,
+	).Scan(&count)
+	return count, err
+}
+
 func RenameRoom(oldID, newID string) error {
 	_, err := db.Exec(`UPDATE items SET room_id = ? WHERE room_id = ?`, newID, oldID)
 	return err
