@@ -441,7 +441,6 @@ footer {
     outline: none;
     font-family: inherit;
     line-height: 1.5;
-    max-height: 120px;
     transition: border-color 0.15s;
 }
 
@@ -791,4 +790,23 @@ footer {
 
 .room-input-row button:hover {
     background: var(--accent-hover);
+}
+
+.toast {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: var(--surface);
+    border: 1px solid var(--danger);
+    border-radius: var(--radius);
+    padding: 16px 24px;
+    color: var(--text);
+    font-size: 14px;
+    z-index: 4000;
+    text-align: center;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    animation: fadeIn 0.2s ease;
+    max-width: 80vw;
+    pointer-events: none;
 }
