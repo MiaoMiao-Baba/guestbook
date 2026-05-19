@@ -67,6 +67,7 @@ func main() {
 	mux.HandleFunc("POST /api/items", handleUpload)
 	mux.HandleFunc("GET /api/items", handleItems)
 	mux.HandleFunc("GET /api/rooms", handleRooms)
+	mux.HandleFunc("GET /api/limits", handleLimits)
 	mux.HandleFunc("PATCH /api/rooms", handleRenameRoom)
 	mux.HandleFunc("PATCH /api/items/{id}/expire", handleExpire)
 	mux.HandleFunc("DELETE /api/items/{id}", handleDelete)

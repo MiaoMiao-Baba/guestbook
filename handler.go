@@ -172,6 +172,13 @@ func handleRooms(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+func handleLimits(w http.ResponseWriter, r *http.Request) {
+	writeJSON(w, http.StatusOK, map[string]interface{}{
+		"max_rooms":          MaxRooms,
+		"max_items_per_room": MaxItemsPerRoom,
+	})
+}
+
 func handleRenameRoom(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		OldID string `json:"old_id"`

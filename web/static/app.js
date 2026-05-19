@@ -5,6 +5,7 @@ let hasMore = true;
 let pendingFiles = [];
 let currentRoom = '1001';
 let isNewUser = false;
+let maxRooms = 20;
 
 const DEFAULT_AVATARS = ['🐱','🐶','🐰','🐼','🐨','🐯','🦊','🐸','🐵','🦁','🐮','🐷','🐭','🐹','🦄','🐙'];
 const DEFAULT_NAMES = ['苹果','香蕉','橘子','西瓜','草莓','葡萄','芒果','樱桃','桃子','柠檬','蓝天','白云','星星','月亮','太阳','闪电'];
@@ -22,6 +23,7 @@ const msgsContainer = document.getElementById('messages');
 
 document.addEventListener('DOMContentLoaded', () => {
     initUser();
+    fetchLimits();
 
     loadMessages();
 
@@ -42,16 +44,9 @@ document.addEventListener('DOMContentLoaded', () => {
         fileInput.value = '';
     });
 
-    textInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' && !e.shiftKey) {
-            e.preventDefault();
-            sendMessage();
-        }
-    });
-
     textInput.addEventListener('input', () => {
         textInput.style.height = 'auto';
-        textInput.style.height = Math.min(textInput.scrollHeight, 120) + 'px';
+        textInput.style.height = textInput.scrollHeight + 'px';
     });
 
     document.addEventListener('paste', handlePaste);
@@ -146,7 +141,7 @@ async function sendMessage() {
         const res = await fetch('/api/items', { method: 'POST', body: formData });
         if (!res.ok) {
             const text = await res.text();
-            alert(text || '发送失败');
+            showToast(text || '发送失败');
             sendBtn.disabled = false;
             return;
         }
@@ -656,7 +651,7 @@ async function saveEditRoom() {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ old_id: currentRoom, new_id: newID })
         });
-        if (!res.ok) { const t = await res.text(); alert(t); return; }
+        if (!res.ok) { const t = await res.text(); showToast(t); return; }
         currentRoom = newID;
         localStorage.setItem('fileshare_room', currentRoom);
         updateRoomButton();
@@ -689,6 +684,14 @@ async function fetchRooms() {
     } catch (e) { return []; }
 }
 
+async function fetchLimits() {
+    try {
+        const res = await fetch('/api/limits');
+        const data = await res.json();
+        if (data.max_rooms) maxRooms = data.max_rooms;
+    } catch (e) {}
+}
+
 function renderRoomList(rooms) {
     const list = document.getElementById('room-list');
     list.innerHTML = '';
@@ -700,13 +703,6 @@ function renderRoomList(rooms) {
         btn.onclick = () => { closeRoomPanel(); switchRoom(r); };
         list.appendChild(btn);
     }
-}
-
-function enterRoom() {
-    const input = document.getElementById('room-input');
-    const room = input.value.trim();
-    if (room) { closeRoomPanel(); switchRoom(room); }
-    input.value = '';
 }
 
 async function showRoomSelectModal() {
@@ -736,14 +732,36 @@ function enterRoomSelect() {
 
 function selectRoom(room) {
     document.getElementById('room-select-modal').style.display = 'none';
-    currentRoom = room;
-    localStorage.setItem('fileshare_room', currentRoom);
-    updateRoomButton();
-    resetAndLoad();
+    if (room === currentRoom) return;
+    doSwitchRoom(room);
 }
 
-function switchRoom(room) {
+async function switchRoom(room) {
     if (room === currentRoom) return;
+    const rooms = await fetchRooms();
+    if (!rooms.includes(room) && rooms.length >= maxRooms) {
+        showToast('房间数已达上限 ' + maxRooms + ' 个');
+        return;
+    }
+    doSwitchRoom(room);
+}
+
+async function enterRoom() {
+    const input = document.getElementById('room-input');
+    const room = input.value.trim();
+    input.value = '';
+    if (!room) return;
+    closeRoomPanel();
+    if (room === currentRoom) return;
+    const rooms = await fetchRooms();
+    if (!rooms.includes(room) && rooms.length >= maxRooms) {
+        showToast('房间数已达上限 ' + maxRooms + ' 个');
+        return;
+    }
+    doSwitchRoom(room);
+}
+
+function doSwitchRoom(room) {
     currentRoom = room;
     localStorage.setItem('fileshare_room', currentRoom);
     updateRoomButton();
@@ -777,4 +795,11 @@ function formatCountdown(ms) {
     const d = Math.floor(ms / 86400000);
     const h = Math.floor((ms % 86400000) / 3600000);
     return d + 'd' + (h > 0 ? h + 'h' : '');
+}
+
+function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.style.display = 'block';
+    setTimeout(() => { el.style.display = 'none'; }, 3000);
 }
