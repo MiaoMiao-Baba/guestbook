@@ -84,7 +84,7 @@ func main() {
 	if addr == "" {
 		addr = ":8080"
 	}
-	log.Printf("文件分享板已启动 http://localhost%s", addr)
+	log.Printf("留言板已启动 http://localhost%s", addr)
 	if err := http.ListenAndServe(addr, mux); err != nil {
 		log.Fatalf("服务启动失败: %v", err)
 	}
