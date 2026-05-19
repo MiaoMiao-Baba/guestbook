@@ -537,10 +537,10 @@ async function deleteItem(itemId) {
 }
 
 function initUser() {
-    const savedRoom = localStorage.getItem('fileshare_room');
+    const savedRoom = localStorage.getItem('guestbook_room');
     if (savedRoom) currentRoom = savedRoom;
 
-    const saved = localStorage.getItem('fileshare_user');
+    const saved = localStorage.getItem('guestbook_user');
     if (saved) {
         try { user = JSON.parse(saved); } catch(e) {}
         if (user.name && user.avatar) {
@@ -600,7 +600,7 @@ document.getElementById('save-user-btn').addEventListener('click', () => {
     if (name) user.name = name;
     if (!user.name) user.name = DEFAULT_NAMES[Math.floor(Math.random() * DEFAULT_NAMES.length)];
 
-    localStorage.setItem('fileshare_user', JSON.stringify(user));
+    localStorage.setItem('guestbook_user', JSON.stringify(user));
     document.getElementById('user-modal').style.display = 'none';
     updateHeaderUser();
     if (isNewUser) { isNewUser = false; showRoomSelectModal(); }
@@ -653,7 +653,7 @@ async function saveEditRoom() {
         });
         if (!res.ok) { const t = await res.text(); showToast(t); return; }
         currentRoom = newID;
-        localStorage.setItem('fileshare_room', currentRoom);
+        localStorage.setItem('guestbook_room', currentRoom);
         updateRoomButton();
         resetAndLoad();
     } catch (err) {
@@ -763,7 +763,7 @@ async function enterRoom() {
 
 function doSwitchRoom(room) {
     currentRoom = room;
-    localStorage.setItem('fileshare_room', currentRoom);
+    localStorage.setItem('guestbook_room', currentRoom);
     updateRoomButton();
     resetAndLoad();
 }

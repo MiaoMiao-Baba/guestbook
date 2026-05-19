@@ -3,7 +3,7 @@ FROM alpine:3.21
 RUN apk add --no-cache ca-certificates tzdata
 ENV TZ=Asia/Shanghai
 
-COPY fileshare /usr/local/bin/fileshare
+COPY guestbook /usr/local/bin/guestbook
 COPY web/ /web
 
 EXPOSE 8080
@@ -13,4 +13,4 @@ ENV ADDR=:8080
 
 VOLUME ["/data"]
 
-ENTRYPOINT ["fileshare"]
+ENTRYPOINT ["guestbook"]

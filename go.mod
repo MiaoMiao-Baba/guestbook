@@ -1,4 +1,4 @@
-module fileshare
+module guestbook
 
 go 1.25.0
 
