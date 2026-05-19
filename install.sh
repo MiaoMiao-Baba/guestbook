@@ -1,5 +1,5 @@
 #!/bin/sh
-# 文件分享板 - 安装脚本（飞牛 NAS 上以 root 或 sudo 执行一次）
+# 文件留言板 - 安装脚本（飞牛 NAS 上以 root 或 sudo 执行一次）
 
 set -e
 
@@ -10,7 +10,7 @@ chmod +x "$BIN"
 
 cat > /etc/systemd/system/fileshare.service << EOF
 [Unit]
-Description=文件分享板
+Description=文件留言板
 After=network.target
 
 [Service]
@@ -29,7 +29,7 @@ systemctl enable fileshare
 systemctl start fileshare
 
 echo ""
-echo "文件分享板已安装并启动！"
+echo "文件留言板已安装并启动！"
 echo "访问 http://$(hostname -I | awk '{print $1}'):8080"
 echo ""
 echo "管理命令："
