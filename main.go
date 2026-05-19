@@ -1,6 +1,7 @@
 package main
 
 import (
+	"flag"
 	"log"
 	"net/http"
 	"os"
@@ -15,12 +16,9 @@ var MaxRooms = 20
 var MaxItemsPerRoom = 200
 
 func main() {
-	dataDir := os.Getenv("DATA_DIR")
-	if dataDir == "" {
-		dataDir = "data"
-	}
-	FilesDir = filepath.Join(dataDir, "files")
-	dbPath := filepath.Join(dataDir, "share.db")
+	flagRoom := flag.Int("room", 0, "最大房间数")
+	flagMsg := flag.Int("msg", 0, "每房间最大消息数")
+	flag.Parse()
 
 	if v := os.Getenv("MAX_ROOMS"); v != "" {
 		if n, err := strconv.Atoi(v); err == nil && n > 0 {
@@ -32,6 +30,20 @@ func main() {
 			MaxItemsPerRoom = n
 		}
 	}
+	if *flagRoom > 0 {
+		MaxRooms = *flagRoom
+	}
+	if *flagMsg > 0 {
+		MaxItemsPerRoom = *flagMsg
+	}
+
+	dataDir := os.Getenv("DATA_DIR")
+	if dataDir == "" {
+		dataDir = "data"
+	}
+	FilesDir = filepath.Join(dataDir, "files")
+	dbPath := filepath.Join(dataDir, "share.db")
+
 	log.Printf("限制: 最多%d个房间, 每房间最多%d条消息", MaxRooms, MaxItemsPerRoom)
 
 	if err := InitDB(dbPath); err != nil {
