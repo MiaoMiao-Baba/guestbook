@@ -145,7 +145,9 @@ async function sendMessage() {
     try {
         const res = await fetch('/api/items', { method: 'POST', body: formData });
         if (!res.ok) {
-            console.error('发送失败:', res.status);
+            const text = await res.text();
+            alert(text || '发送失败');
+            sendBtn.disabled = false;
             return;
         }
         const data = await res.json();
@@ -649,11 +651,12 @@ async function saveEditRoom() {
     if (!newID || newID === currentRoom) return;
 
     try {
-        await fetch('/api/rooms', {
+        const res = await fetch('/api/rooms', {
             method: 'PATCH',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ old_id: currentRoom, new_id: newID })
         });
+        if (!res.ok) { const t = await res.text(); alert(t); return; }
         currentRoom = newID;
         localStorage.setItem('fileshare_room', currentRoom);
         updateRoomButton();

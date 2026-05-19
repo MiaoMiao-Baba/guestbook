@@ -5,10 +5,14 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strconv"
 	"time"
 )
 
 var WebDir = "web"
+
+var MaxRooms = 20
+var MaxItemsPerRoom = 200
 
 func main() {
 	dataDir := os.Getenv("DATA_DIR")
@@ -17,6 +21,18 @@ func main() {
 	}
 	FilesDir = filepath.Join(dataDir, "files")
 	dbPath := filepath.Join(dataDir, "share.db")
+
+	if v := os.Getenv("MAX_ROOMS"); v != "" {
+		if n, err := strconv.Atoi(v); err == nil && n > 0 {
+			MaxRooms = n
+		}
+	}
+	if v := os.Getenv("MAX_ITEMS_PER_ROOM"); v != "" {
+		if n, err := strconv.Atoi(v); err == nil && n > 0 {
+			MaxItemsPerRoom = n
+		}
+	}
+	log.Printf("限制: 最多%d个房间, 每房间最多%d条消息", MaxRooms, MaxItemsPerRoom)
 
 	if err := InitDB(dbPath); err != nil {
 		log.Fatalf("数据库初始化失败: %v", err)
