@@ -285,6 +285,21 @@ function render() {
             content.className = 'message-content';
             content.textContent = item.content;
             card.appendChild(content);
+
+            requestAnimationFrame(() => {
+                if (content.scrollHeight > content.clientHeight + 2) {
+                    const toggleBtn = document.createElement('button');
+                    toggleBtn.className = 'copy-btn';
+                    toggleBtn.textContent = '展开全部';
+                    toggleBtn.style.marginTop = '6px';
+                    toggleBtn.onclick = (e) => {
+                        e.stopPropagation();
+                        const expanded = content.classList.toggle('expanded');
+                        toggleBtn.textContent = expanded ? '收起' : '展开全部';
+                    };
+                    card.appendChild(toggleBtn);
+                }
+            });
         }
 
         if (item.attachments && item.attachments.length > 0) {
